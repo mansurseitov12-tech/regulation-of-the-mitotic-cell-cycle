@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The lab is one route (`src/routes/index.tsx`); the current screen is the `step` search param, not a route per screen — the brief asks for a single-page flow.
+- All lab copy, tasks and correct answers live in `src/lib/lab-content.ts`; components only render it — keeps biology content editable in one place.
+- Scoring is pure functions in `src/lib/lab-scoring.ts` (tested in `src/test/lab-scoring.test.ts`); screens never compute points themselves — the total must stay 100.
+- Progress is kept in browser storage via `src/hooks/use-lab.tsx`, with no backend — the brief forbids external databases and APIs.
+- Colors come from tokens in `src/styles.css` (SVG diagrams use `var(--…)`), never hard-coded values.
