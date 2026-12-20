@@ -55,12 +55,6 @@ export function Cover({ onStart }: { onStart: () => void }) {
           </div>
         </dl>
 
-        <p className="mx-auto mt-6 max-w-2xl text-sm leading-relaxed text-foreground/80 sm:text-base">
-          Интерактивная виртуальная лаборатория для студентов 1 курса медицинского университета, изучающих молекулярную
-          биологию в течение одного семестра. Время прохождения: 60–90 минут. Цель: сформировать понимание молекулярных
-          механизмов регуляции клеточного цикла и их связи с опухолевыми заболеваниями.
-        </p>
-
         <Button size="lg" className="mt-8 h-12 w-full text-base sm:w-auto" onClick={onStart}>
           <FlaskConical aria-hidden />
           Начать виртуальную лабораторию
