@@ -3,6 +3,7 @@ import { Check, CheckCircle2, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLab } from "@/hooks/use-lab";
+import { useLang } from "@/hooks/use-lang";
 import {
   PHASES,
   PHASE_INFO,
@@ -20,36 +21,38 @@ import {
 } from "@/lib/lab-content";
 import { doneCount } from "@/lib/lab-scoring";
 import { CellSvg, CycleWheel, CyclinChart, PHASE_COLOR } from "./diagrams";
-import { Choice, NoteBox, Panel, PointsBadge, ScreenTitle, type Note } from "./ui";
+import { Choice, LangSwitch, NoteBox, Panel, PointsBadge, ScreenTitle, type Note } from "./ui";
 
 /* ---------- Экран 0 ---------- */
 
 export function Cover({ onStart }: { onStart: () => void }) {
+  const { tr } = useLang();
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-8 sm:py-12">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 py-8 sm:py-12">
+      <LangSwitch />
       <article className="w-full max-w-3xl rounded-xl border bg-card px-5 py-8 text-center shadow-paper sm:px-14 sm:py-12">
-        <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground sm:text-sm">{WORK.university}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{WORK.department}</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground sm:text-sm">{tr(WORK.university)}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{tr(WORK.department)}</p>
 
         <CycleWheel className="mx-auto mt-6 max-w-[11rem]" />
 
-        <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-teal">Научная работа · виртуальная лаборатория</p>
-        <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-5xl">{WORK.title}</h1>
+        <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-teal">{tr("Научная работа · виртуальная лаборатория")}</p>
+        <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-5xl">{tr(WORK.title)}</h1>
 
         <dl className="mx-auto mt-8 grid max-w-2xl gap-6 border-y py-6 text-left sm:grid-cols-2">
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Авторы</dt>
-            <dd className="mt-2 font-serif text-lg font-bold">{WORK.authors.join(", ")}</dd>
+            <dt className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{tr("Авторы")}</dt>
+            <dd className="mt-2 font-serif text-lg font-bold">{WORK.authors.map((a) => tr(a)).join(", ")}</dd>
             <dd className="mt-1 text-sm text-muted-foreground">
-              Студенты 1 курса, группа {WORK.group}, {WORK.university}
+              {tr("Студенты 1 курса, группа {g}, {u}", { g: WORK.group, u: tr(WORK.university) })}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Научные руководители</dt>
+            <dt className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{tr("Научные руководители")}</dt>
             {WORK.supervisors.map((s) => (
               <dd key={s.name} className="mt-2">
-                <span className="font-serif text-lg font-bold">{s.name}</span>
-                <span className="block text-sm text-muted-foreground">{s.role}</span>
+                <span className="font-serif text-lg font-bold">{tr(s.name)}</span>
+                <span className="block text-sm text-muted-foreground">{tr(s.role)}</span>
               </dd>
             ))}
           </div>
@@ -57,7 +60,7 @@ export function Cover({ onStart }: { onStart: () => void }) {
 
         <Button size="lg" className="mt-8 h-12 w-full text-base sm:w-auto" onClick={onStart}>
           <FlaskConical aria-hidden />
-          Начать виртуальную лабораторию
+          {tr("Начать виртуальную лабораторию")}
         </Button>
       </article>
     </main>
@@ -69,6 +72,7 @@ export function Cover({ onStart }: { onStart: () => void }) {
 const PHASE_STAGE: Record<PhaseId, CellStage> = { G1: "g1", S: "s", G2: "g2", M: "ana" };
 
 export function Screen1() {
+  const { tr } = useLang();
   const { state, attempt } = useLab();
   const [phase, setPhase] = useState<PhaseId>("G1");
   const [picked, setPicked] = useState<number | null>(null);
@@ -79,7 +83,7 @@ export function Screen1() {
 
   const place = (target: PhaseId) => {
     if (picked === null) {
-      setNote({ tone: "info", title: "Сначала выберите карточку", text: "Нажмите на карточку с процессом, а затем на фазу, к которой он относится." });
+      setNote({ tone: "info", title: tr("Сначала выберите карточку"), text: tr("Нажмите на карточку с процессом, а затем на фазу, к которой он относится.") });
       return;
     }
     const card = S1_CARDS[picked];
@@ -87,17 +91,17 @@ export function Screen1() {
     const ok = card.phase === target;
     attempt(`s1-${picked}`, ok);
     if (ok) {
-      setNote({ tone: "ok", title: `Верно: фаза ${target}`, text: card.why });
+      setNote({ tone: "ok", title: tr("Верно: фаза {p}", { p: target }), text: tr(card.why) });
       setPicked(null);
     } else {
-      setNote({ tone: "warn", title: `Это не фаза ${target}`, text: `${card.why} Попробуйте другую фазу.` });
+      setNote({ tone: "warn", title: tr("Это не фаза {p}", { p: target }), text: `${tr(card.why)} ${tr("Попробуйте другую фазу.")}` });
     }
   };
 
   return (
     <div className="space-y-6">
-      <ScreenTitle n={1} title="Строение клеточного цикла" points={10}>
-        Нажмите на фазу на схеме, чтобы узнать, что в ней происходит. Затем распределите процессы по фазам.
+      <ScreenTitle n={1} title={tr("Строение клеточного цикла")} points={10}>
+        {tr("Нажмите на фазу на схеме, чтобы узнать, что в ней происходит. Затем распределите процессы по фазам.")}
       </ScreenTitle>
 
       <Panel className="grid gap-6 md:grid-cols-2">
@@ -113,14 +117,14 @@ export function Screen1() {
         </div>
         <div key={phase} className="animate-in fade-in duration-300">
           <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: PHASE_COLOR[phase] }}>
-            Фаза {info.id} · {info.name}
+            {tr("Фаза {p}", { p: info.id })} · {tr(info.name)}
           </p>
-          <h2 className="mt-1 text-xl font-bold">{info.summary}</h2>
+          <h2 className="mt-1 text-xl font-bold">{tr(info.summary)}</h2>
           <ul className="mt-3 space-y-2 text-sm text-foreground/80">
             {info.details.map((d) => (
               <li key={d} className="flex gap-2">
                 <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
-                {d}
+                {tr(d)}
               </li>
             ))}
           </ul>
@@ -130,11 +134,11 @@ export function Screen1() {
 
       <Panel>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-          <h2 className="text-xl font-bold">Задание: распределите процессы по фазам</h2>
+          <h2 className="text-xl font-bold">{tr("Задание: распределите процессы по фазам")}</h2>
           <PointsBadge points={10} />
         </div>
         <p className="mt-1 text-sm text-muted-foreground">
-          Выберите карточку, затем нажмите на нужную фазу. Осталось карточек: {left}.
+          {tr("Выберите карточку, затем нажмите на нужную фазу. Осталось карточек: {n}.", { n: left })}
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -150,13 +154,13 @@ export function Screen1() {
                   picked === i && "border-primary bg-accent ring-2 ring-ring/40",
                 )}
               >
-                {c.text}
+                {tr(c.text)}
               </button>
             ),
           )}
           {left === 0 && (
             <p className="flex items-center gap-2 text-sm font-medium text-success">
-              <CheckCircle2 className="size-5" aria-hidden /> Все процессы распределены.
+              <CheckCircle2 className="size-5" aria-hidden /> {tr("Все процессы распределены.")}
             </p>
           )}
         </div>
@@ -169,19 +173,19 @@ export function Screen1() {
               <button
                 type="button"
                 onClick={() => place(p.id)}
-                aria-label={`Поместить в фазу ${p.id}`}
+                aria-label={tr("Поместить в фазу {p}", { p: p.id })}
                 className="cursor-pointer rounded-t-lg px-3 py-2 text-left font-serif text-lg font-bold text-primary-foreground transition-opacity hover:opacity-90"
                 style={{ backgroundColor: PHASE_COLOR[p.id] }}
               >
                 {p.id}
-                <span className="block font-sans text-xs font-normal opacity-90">нажмите, чтобы поместить сюда</span>
+                <span className="block font-sans text-xs font-normal opacity-90">{tr("нажмите, чтобы поместить сюда")}</span>
               </button>
               <ul className="min-h-16 space-y-1.5 p-2 text-sm">
                 {S1_CARDS.map((c, i) =>
                   c.phase === p.id && placed(i) ? (
                     <li key={c.text} className="flex gap-1.5 rounded-md bg-card px-2 py-1.5">
                       <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                      {c.text}
+                      {tr(c.text)}
                     </li>
                   ) : null,
                 )}
@@ -197,6 +201,7 @@ export function Screen1() {
 /* ---------- Экран 2 ---------- */
 
 export function Screen2() {
+  const { tr } = useLang();
   const { state, attempt } = useLab();
   const [picked, setPicked] = useState<CyclinId | null>(null);
   const [note, setNote] = useState<Note | null>(null);
@@ -205,7 +210,7 @@ export function Screen2() {
 
   const pickFn = (fnId: CyclinId) => {
     if (!picked) {
-      setNote({ tone: "info", title: "Сначала выберите комплекс", text: "Нажмите на комплекс циклина с CDK слева, затем на его функцию справа." });
+      setNote({ tone: "info", title: tr("Сначала выберите комплекс"), text: tr("Нажмите на комплекс циклина с CDK слева, затем на его функцию справа.") });
       return;
     }
     const complex = byId(picked);
@@ -213,36 +218,35 @@ export function Screen2() {
     const ok = picked === fnId;
     attempt(`s2-m-${picked}`, ok);
     if (ok) {
-      setNote({ tone: "ok", title: `${complex.name} → ${complex.fn}`, text: complex.why });
+      setNote({ tone: "ok", title: `${tr(complex.name)} → ${tr(complex.fn)}`, text: tr(complex.why) });
       setPicked(null);
     } else {
-      setNote({ tone: "warn", title: "Неверное соответствие", text: complex.why });
+      setNote({ tone: "warn", title: tr("Неверное соответствие"), text: tr(complex.why) });
     }
   };
 
   return (
     <div className="space-y-6">
-      <ScreenTitle n={2} title="Циклины и CDK" points={15}>
-        Циклин-зависимые киназы (CDK) присутствуют в клетке постоянно, но работают только в комплексе с циклином.
-        Концентрация каждого циклина меняется по фазам — это и задаёт порядок событий.
+      <ScreenTitle n={2} title={tr("Циклины и CDK")} points={15}>
+        {tr("Циклин-зависимые киназы (CDK) присутствуют в клетке постоянно, но работают только в комплексе с циклином. Концентрация каждого циклина меняется по фазам — это и задаёт порядок событий.")}
       </ScreenTitle>
 
       <Panel>
-        <h2 className="text-xl font-bold">Концентрация циклинов по фазам цикла</h2>
+        <h2 className="text-xl font-bold">{tr("Концентрация циклинов по фазам цикла")}</h2>
         <p className="mb-4 mt-1 text-sm text-muted-foreground">
-          Двигайте ползунок, чтобы увидеть уровень каждого циклина. Кнопки под графиком скрывают и показывают кривые.
+          {tr("Двигайте ползунок, чтобы увидеть уровень каждого циклина. Кнопки под графиком скрывают и показывают кривые.")}
         </p>
         <CyclinChart interactive />
       </Panel>
 
       <Panel>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-          <h2 className="text-xl font-bold">Задание: соедините комплекс с его функцией</h2>
+          <h2 className="text-xl font-bold">{tr("Задание: соедините комплекс с его функцией")}</h2>
           <PointsBadge points={12} />
         </div>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Комплекс</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{tr("Комплекс")}</p>
             {S2_COMPLEXES.map((c) => (
               <button
                 key={c.id}
@@ -258,12 +262,12 @@ export function Screen2() {
                 )}
               >
                 {matched(c.id) && <Check className="size-4 shrink-0 text-success" aria-hidden />}
-                {c.name}
+                {tr(c.name)}
               </button>
             ))}
           </div>
           <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Функция</p>
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{tr("Функция")}</p>
             {S2_FN_ORDER.map((id) => {
               const c = byId(id);
               if (!c) return null;
@@ -279,8 +283,8 @@ export function Screen2() {
                     matched(id) && "border-success/40 bg-success-soft",
                   )}
                 >
-                  {c.fn}
-                  {matched(id) && <span className="mt-0.5 block text-xs font-medium text-success">{c.name}</span>}
+                  {tr(c.fn)}
+                  {matched(id) && <span className="mt-0.5 block text-xs font-medium text-success">{tr(c.name)}</span>}
                 </button>
               );
             })}
@@ -290,7 +294,7 @@ export function Screen2() {
       </Panel>
 
       <Panel className="space-y-8">
-        <h2 className="text-xl font-bold">Вопросы по графику</h2>
+        <h2 className="text-xl font-bold">{tr("Вопросы по графику")}</h2>
         {S2_QUESTIONS.map((q) => (
           <Choice key={q.id} q={q} />
         ))}
@@ -302,6 +306,7 @@ export function Screen2() {
 /* ---------- Экран 3 ---------- */
 
 export function Screen3() {
+  const { tr } = useLang();
   const { state, attempt } = useLab();
   const [note, setNote] = useState<Note | null>(null);
   const done = doneCount(state, "s3-", S3_STEPS.length);
@@ -312,18 +317,18 @@ export function Screen3() {
 
   return (
     <div className="space-y-6">
-      <ScreenTitle n={3} title="Симулятор нормального цикла и контрольных точек" points={20}>
-        Проведите здоровую клетку через весь цикл: на каждом из 9 шагов выберите правильное действие.
+      <ScreenTitle n={3} title={tr("Симулятор нормального цикла и контрольных точек")} points={20}>
+        {tr("Проведите здоровую клетку через весь цикл: на каждом из 9 шагов выберите правильное действие.")}
       </ScreenTitle>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Panel className="space-y-4">
-          <h2 className="text-lg font-bold">Пульт управления клеткой</h2>
+          <h2 className="text-lg font-bold">{tr("Пульт управления клеткой")}</h2>
           <ul className="space-y-1.5 text-sm">
             {S3_CONDITIONS.map((c) => (
               <li key={c} className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
-                {c}
+                {tr(c)}
               </li>
             ))}
           </ul>
@@ -333,22 +338,22 @@ export function Screen3() {
           </div>
           <dl className="grid gap-2 rounded-lg bg-muted/60 p-3 text-sm">
             <div>
-              <dt className="text-xs text-muted-foreground">Активный комплекс</dt>
-              <dd className="font-medium">{S3_ACTIVE_COMPLEX[done] ?? "—"}</dd>
+              <dt className="text-xs text-muted-foreground">{tr("Активный комплекс")}</dt>
+              <dd className="font-medium">{tr(S3_ACTIVE_COMPLEX[done] ?? "—")}</dd>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <dt className="text-xs text-muted-foreground">Белок Rb</dt>
-                <dd className="font-medium">{done >= 2 && !finished ? "фосфорилирован" : "связывает E2F"}</dd>
+                <dt className="text-xs text-muted-foreground">{tr("Белок Rb")}</dt>
+                <dd className="font-medium">{done >= 2 && !finished ? tr("фосфорилирован") : tr("связывает E2F")}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">Фактор E2F</dt>
-                <dd className="font-medium">{done >= 2 && !finished ? "свободен" : "неактивен"}</dd>
+                <dt className="text-xs text-muted-foreground">{tr("Фактор E2F")}</dt>
+                <dd className="font-medium">{done >= 2 && !finished ? tr("свободен") : tr("неактивен")}</dd>
               </div>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">ДНК</dt>
-              <dd className="font-medium">{finished ? "по одной копии в каждой дочерней клетке" : done >= 4 ? "удвоена" : "одна копия"}</dd>
+              <dt className="text-xs text-muted-foreground">{tr("ДНК")}</dt>
+              <dd className="font-medium">{finished ? tr("по одной копии в каждой дочерней клетке") : done >= 4 ? tr("удвоена") : tr("одна копия")}</dd>
             </div>
           </dl>
         </Panel>
@@ -358,12 +363,12 @@ export function Screen3() {
             <Panel key={done} className="animate-in fade-in slide-in-from-right-2 duration-300">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                 <p className="text-xs font-semibold uppercase tracking-widest text-teal">
-                  Шаг {done + 1} из {S3_STEPS.length}
+                  {tr("Шаг {a} из {b}", { a: done + 1, b: S3_STEPS.length })}
                 </p>
                 <PointsBadge points={2} />
               </div>
-              <h2 className="mt-1 text-xl font-bold">{current.title}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{current.task}</p>
+              <h2 className="mt-1 text-xl font-bold">{tr(current.title)}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{tr(current.task)}</p>
               <div className="mt-4 grid gap-2">
                 {current.options.map((o) => (
                   <button
@@ -373,13 +378,13 @@ export function Screen3() {
                       attempt(`s3-${done}`, Boolean(o.correct));
                       setNote(
                         o.correct
-                          ? { tone: "ok", title: `Шаг ${done + 1} выполнен: ${current.title}`, text: o.feedback }
-                          : { tone: "warn", title: "Последствие такого решения", text: `${o.feedback} Выберите другое действие.` },
+                          ? { tone: "ok", title: tr("Шаг {n} выполнен: {t}", { n: done + 1, t: tr(current.title) }), text: tr(o.feedback) }
+                          : { tone: "warn", title: tr("Последствие такого решения"), text: `${tr(o.feedback)} ${tr("Выберите другое действие.")}` },
                       );
                     }}
                     className="cursor-pointer rounded-lg border bg-background px-4 py-3 text-left text-sm transition-colors hover:border-primary/50 hover:bg-accent/50"
                   >
-                    {o.label}
+                    {tr(o.label)}
                   </button>
                 ))}
               </div>
@@ -387,10 +392,10 @@ export function Screen3() {
           ) : (
             <Panel className="border-success/40 bg-success-soft">
               <h2 className="flex items-center gap-2 text-xl font-bold">
-                <CheckCircle2 className="size-6 text-success" aria-hidden /> Цикл завершён
+                <CheckCircle2 className="size-6 text-success" aria-hidden /> {tr("Цикл завершён")}
               </h2>
               <p className="mt-2 text-sm">
-                Клетка прошла все фазы и три контрольные точки. Образовались две генетически идентичные дочерние клетки.
+                {tr("Клетка прошла все фазы и три контрольные точки. Образовались две генетически идентичные дочерние клетки.")}
               </p>
             </Panel>
           )}
@@ -399,7 +404,7 @@ export function Screen3() {
 
           {done > 0 && (
             <Panel>
-              <h2 className="text-lg font-bold">Журнал событий</h2>
+              <h2 className="text-lg font-bold">{tr("Журнал событий")}</h2>
               <ol className="mt-3 space-y-3 text-sm">
                 {S3_STEPS.slice(0, done).map((s, i) => (
                   <li key={s.title} className="flex gap-3">
@@ -407,8 +412,8 @@ export function Screen3() {
                       {i + 1}
                     </span>
                     <div className="min-w-0">
-                      <p className="font-medium">{s.title}</p>
-                      <p className="text-foreground/75">{s.options.find((o) => o.correct)?.feedback}</p>
+                      <p className="font-medium">{tr(s.title)}</p>
+                      <p className="text-foreground/75">{tr(s.options.find((o) => o.correct)?.feedback ?? "")}</p>
                     </div>
                   </li>
                 ))}

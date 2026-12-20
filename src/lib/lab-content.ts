@@ -1066,13 +1066,17 @@ const STATIC_HINTS: Record<number, [string, string, string]> = {
   ],
 };
 
-/** Три уровня подсказок для экрана; sub — номер текущего шага внутри экранов 3 и 4. */
-export function getHints(step: number, sub: number): [string, string, string] | null {
+/** Три уровня подсказок на выбранном языке; sub — номер текущего шага внутри экранов 3 и 4. */
+export function getHints(
+  step: number,
+  sub: number,
+  tr: (text: string, vars?: Record<string, string | number>) => string,
+): [string, string, string] | null {
   if (step === 3) {
     const s = S3_STEPS[Math.min(sub, S3_STEPS.length - 1)];
     const right = s?.options.find((o) => o.correct);
     if (!s || !right) return null;
-    return [s.hintProtein, s.hintCheckpoint, `Правильный шаг: «${right.label}».`];
+    return [tr(s.hintProtein), tr(s.hintCheckpoint), tr("Правильный шаг: «{x}».", { x: tr(right.label) })];
   }
   if (step === 4) {
     const s = S4_SEQUENCE[sub];
@@ -1081,9 +1085,10 @@ export function getHints(step: number, sub: number): [string, string, string] | 
         "p53 решает судьбу клетки: при исправленной ДНК его уровень падает, при неисправимой — он включает гены апоптоза.",
         "Контрольная точка выпускает клетку дальше только с восстановленной ДНК.",
         "ДНК восстановлена — продолжить цикл; восстановление невозможно — апоптоз.",
-      ];
+      ].map((h) => tr(h)) as [string, string, string];
     }
-    return [s.hintProtein, s.hintCheckpoint, `Правильный шаг: «${s.title}».`];
+    return [tr(s.hintProtein), tr(s.hintCheckpoint), tr("Правильный шаг: «{x}».", { x: tr(s.title) })];
   }
-  return STATIC_HINTS[step] ?? null;
+  const hints = STATIC_HINTS[step];
+  return hints ? [tr(hints[0]), tr(hints[1]), tr(hints[2])] : null;
 }

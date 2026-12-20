@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/hooks/use-lang";
 import {
   CYCLINS,
   PHASES,
@@ -48,6 +49,7 @@ export function CycleWheel({
   onSelect?: (p: PhaseId) => void;
   className?: string;
 }) {
+  const { tr } = useLang();
   let start = 0;
   const segs = PHASES.map((p) => {
     const seg = { p, f0: start, f1: start + p.share };
@@ -55,7 +57,7 @@ export function CycleWheel({
     return seg;
   });
   return (
-    <svg viewBox="0 0 320 320" className={cn("w-full max-w-sm", className)} role="group" aria-label="Схема клеточного цикла">
+    <svg viewBox="0 0 320 320" className={cn("w-full max-w-sm", className)} role="group" aria-label={tr("Схема клеточного цикла")}>
       {segs.map(({ p, f0, f1 }) => {
         const [lx, ly] = polar(160, 160, 94, (f0 + f1) / 2);
         const isActive = active === p.id;
@@ -66,7 +68,7 @@ export function CycleWheel({
               ? {
                   role: "button",
                   tabIndex: 0,
-                  "aria-label": `Фаза ${p.id}`,
+                  "aria-label": tr("Фаза {p}", { p: p.id }),
                   "aria-pressed": isActive,
                   onClick: () => onSelect(p.id),
                   onKeyDown: (e: React.KeyboardEvent) => {
@@ -98,16 +100,16 @@ export function CycleWheel({
           <g key={c.label}>
             <circle cx={x} cy={y} r={6} fill="var(--card)" stroke="var(--foreground)" strokeWidth={2} />
             <text x={tx} y={ty + 4} textAnchor="middle" fontSize={11} fill="var(--muted-foreground)">
-              {c.label}
+              {tr(c.label)}
             </text>
           </g>
         );
       })}
       <text x={160} y={154} textAnchor="middle" fontSize={13} fontWeight={600} fill="var(--foreground)">
-        Клеточный
+        {tr("Клеточный")}
       </text>
       <text x={160} y={172} textAnchor="middle" fontSize={13} fontWeight={600} fill="var(--foreground)">
-        цикл ↻
+        {tr("цикл ↻")}
       </text>
     </svg>
   );
@@ -137,13 +139,14 @@ const STAGE_LABEL: Record<CellStage, string> = {
 
 /** Схематичное изображение клетки на разных стадиях деления. */
 export function CellSvg({ stage, className }: { stage: CellStage; className?: string }) {
+  const { tr } = useLang();
   const membrane = { fill: "var(--accent)", stroke: "var(--primary)", strokeWidth: 2 };
   const nucleus = { fill: "var(--card)", stroke: "var(--teal)", strokeWidth: 1.5, strokeDasharray: "4 3" };
   const spindle = { stroke: "var(--muted-foreground)", strokeWidth: 1, opacity: 0.7 };
   const ys = [44, 70, 96];
   return (
     <figure className={cn("m-0", className)}>
-      <svg viewBox="0 0 200 140" className="w-full" role="img" aria-label={STAGE_LABEL[stage]}>
+      <svg viewBox="0 0 200 140" className="w-full" role="img" aria-label={tr(STAGE_LABEL[stage])}>
         {stage === "g1" && (
           <>
             <circle cx={100} cy={70} r={44} {...membrane} />
@@ -210,7 +213,7 @@ export function CellSvg({ stage, className }: { stage: CellStage; className?: st
             </g>
           ))}
       </svg>
-      <figcaption className="mt-1 text-center text-xs text-muted-foreground">{STAGE_LABEL[stage]}</figcaption>
+      <figcaption className="mt-1 text-center text-xs text-muted-foreground">{tr(STAGE_LABEL[stage])}</figcaption>
     </figure>
   );
 }
@@ -236,6 +239,7 @@ function curve(id: CyclinId): string {
 
 /** Изменение концентрации циклинов D, E, A, B по фазам цикла. */
 export function CyclinChart({ interactive = false }: { interactive?: boolean }) {
+  const { tr } = useLang();
   const [t, setT] = useState(40);
   const [hidden, setHidden] = useState<CyclinId[]>([]);
   let start = 0;
@@ -248,7 +252,7 @@ export function CyclinChart({ interactive = false }: { interactive?: boolean }) 
 
   return (
     <div className="space-y-4">
-      <svg viewBox={`0 0 ${CW} ${CH}`} className="w-full" role="img" aria-label="График концентрации циклинов по фазам клеточного цикла">
+      <svg viewBox={`0 0 ${CW} ${CH}`} className="w-full" role="img" aria-label={tr("График концентрации циклинов по фазам клеточного цикла")}>
         {bands.map(({ p, x0, x1 }) => (
           <g key={p.id}>
             <rect x={x0} y={MT} width={x1 - x0} height={CH - MT - MB} style={{ fill: PHASE_COLOR[p.id] }} opacity={0.1} />
@@ -288,7 +292,7 @@ export function CyclinChart({ interactive = false }: { interactive?: boolean }) 
               )}
             >
               <span className="size-3 rounded-full" style={{ backgroundColor: c.color }} aria-hidden />
-              {c.name}
+              {tr(c.name)}
             </button>
           );
         })}
@@ -297,7 +301,7 @@ export function CyclinChart({ interactive = false }: { interactive?: boolean }) 
       {interactive && (
         <div className="rounded-lg border bg-muted/50 p-4">
           <label htmlFor="cyclin-time" className="text-sm font-medium">
-            Момент цикла: фаза {phaseAt(t)} ({t}% цикла)
+            {tr("Момент цикла: фаза {p} ({n}% цикла)", { p: phaseAt(t), n: t })}
           </label>
           <input
             id="cyclin-time"
@@ -314,7 +318,7 @@ export function CyclinChart({ interactive = false }: { interactive?: boolean }) 
               return (
                 <div key={c.id} className="text-sm">
                   <div className="flex justify-between">
-                    <span>{c.name}</span>
+                    <span>{tr(c.name)}</span>
                     <span className="tabular-nums text-muted-foreground">{v}%</span>
                   </div>
                   <div className="mt-1 h-2 overflow-hidden rounded-full bg-border">
@@ -354,6 +358,7 @@ const OUTCOME_LABEL: Record<OutcomeKind, string> = {
 };
 
 export function OutcomeSvg({ kind }: { kind: OutcomeKind }) {
+  const { tr } = useLang();
   const stop = (x: number, y: number, label: string) => (
     <g>
       <rect x={x - 46} y={y - 12} width={92} height={24} rx={12} fill="var(--warning-soft)" stroke="var(--warning-border)" />
@@ -364,7 +369,7 @@ export function OutcomeSvg({ kind }: { kind: OutcomeKind }) {
   );
   return (
     <figure className="m-0">
-      <svg viewBox="0 0 320 150" className="w-full" role="img" aria-label={OUTCOME_LABEL[kind]}>
+      <svg viewBox="0 0 320 150" className="w-full" role="img" aria-label={tr(OUTCOME_LABEL[kind])}>
         <MiniCell x={50} y={75} r={34} chrom={4} damaged={kind === "damaged"} />
         <path d="M96 75h40m-8-7 8 7-8 7" stroke="var(--muted-foreground)" strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         {kind === "normal" && (
@@ -394,7 +399,7 @@ export function OutcomeSvg({ kind }: { kind: OutcomeKind }) {
         {kind === "arrestG2" && (
           <>
             <MiniCell x={206} y={75} r={38} chrom={8} />
-            {stop(272, 30, "стоп: G2/M")}
+            {stop(272, 30, tr("стоп: G2/M"))}
           </>
         )}
         {kind === "aneuploidy" && (
@@ -408,11 +413,11 @@ export function OutcomeSvg({ kind }: { kind: OutcomeKind }) {
         {kind === "arrestG1" && (
           <>
             <MiniCell x={200} y={75} r={30} chrom={4} />
-            {stop(270, 30, "стоп: G1")}
+            {stop(270, 30, tr("стоп: G1"))}
           </>
         )}
       </svg>
-      <figcaption className="text-center text-xs text-muted-foreground">{OUTCOME_LABEL[kind]}</figcaption>
+      <figcaption className="text-center text-xs text-muted-foreground">{tr(OUTCOME_LABEL[kind])}</figcaption>
     </figure>
   );
 }

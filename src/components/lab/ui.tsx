@@ -2,8 +2,9 @@ import { useState, type ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLab } from "@/hooks/use-lab";
+import { useLang } from "@/hooks/use-lang";
+import { LANGS } from "@/lib/lab-i18n";
 import type { Question } from "@/lib/lab-content";
-import { formatPoints } from "@/lib/lab-scoring";
 
 export type Note = { tone: "ok" | "warn" | "info"; title: string; text: string };
 
@@ -32,25 +33,52 @@ export function NoteBox({ note, className }: { note: Note | null; className?: st
   );
 }
 
+/** Переключатель языка: KZ / RU / ENG. */
+export function LangSwitch({ className }: { className?: string }) {
+  const { lang, setLang, tr } = useLang();
+  return (
+    <div role="group" aria-label={tr("Язык")} className={cn("inline-flex shrink-0 rounded-full border bg-card p-0.5 print:hidden", className)}>
+      {LANGS.map((l) => (
+        <button
+          key={l.id}
+          type="button"
+          lang={l.id}
+          title={l.name}
+          aria-pressed={lang === l.id}
+          onClick={() => setLang(l.id)}
+          className={cn(
+            "cursor-pointer rounded-full px-2.5 py-1 text-xs font-semibold transition-colors",
+            lang === l.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {l.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
   return <section className={cn("rounded-xl border bg-card p-4 shadow-paper sm:p-6", className)}>{children}</section>;
 }
 
 export function PointsBadge({ points }: { points: number }) {
+  const { tr, pts } = useLang();
   if (points <= 0) return null;
   return (
     <span className="shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
-      {formatPoints(points)} б.
+      {tr("{n} б.", { n: pts(points) })}
     </span>
   );
 }
 
 export function ScreenTitle({ n, title, points, children }: { n: number; title: string; points?: number; children?: ReactNode }) {
+  const { tr } = useLang();
   return (
     <header className="mb-5">
       <p className="text-xs font-semibold uppercase tracking-widest text-teal">
-        Экран {n}
-        {points ? ` · ${points} баллов` : " · без оценки"}
+        {tr("Экран {n}", { n })}
+        {points ? tr(" · {n} баллов", { n: points }) : tr(" · без оценки")}
       </p>
       <h1 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">{title}</h1>
       {children ? <p className="mt-2 max-w-3xl text-muted-foreground">{children}</p> : null}
@@ -60,6 +88,7 @@ export function ScreenTitle({ n, title, points, children }: { n: number; title: 
 
 /** Вопрос с выбором ответа: ошибка не блокирует, а объясняет биологическое последствие. */
 export function Choice({ q }: { q: Question }) {
+  const { tr } = useLang();
   const { state, attempt } = useLab();
   const done = state.items[q.id]?.done ?? false;
   const [wrong, setWrong] = useState<number[]>([]);
@@ -68,9 +97,9 @@ export function Choice({ q }: { q: Question }) {
   const lastOption = last === null ? undefined : q.options[last];
 
   return (
-    <div className="space-y-3" role="group" aria-label={q.question}>
+    <div className="space-y-3" role="group" aria-label={tr(q.question)}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-        <h3 className="text-base font-semibold sm:text-lg">{q.question}</h3>
+        <h3 className="text-base font-semibold sm:text-lg">{tr(q.question)}</h3>
         <PointsBadge points={q.points} />
       </div>
       <div className="grid gap-2">
@@ -97,15 +126,15 @@ export function Choice({ q }: { q: Question }) {
                 done && !isRight && "opacity-70",
               )}
             >
-              {o.label}
+              {tr(o.label)}
             </button>
           );
         })}
       </div>
       {done && right ? (
-        <NoteBox note={{ tone: "ok", title: "Верно", text: right.feedback }} />
+        <NoteBox note={{ tone: "ok", title: tr("Верно"), text: tr(right.feedback) }} />
       ) : lastOption ? (
-        <NoteBox note={{ tone: "warn", title: "Подумайте ещё: к чему это приведёт", text: lastOption.feedback }} />
+        <NoteBox note={{ tone: "warn", title: tr("Подумайте ещё: к чему это приведёт"), text: tr(lastOption.feedback) }} />
       ) : null}
     </div>
   );
