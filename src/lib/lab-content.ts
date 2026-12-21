@@ -4,6 +4,12 @@ export type PhaseId = "G1" | "S" | "G2" | "M";
 export type Option = { label: string; correct?: true; feedback: string };
 export type Question = { id: string; question: string; points: number; options: Option[] };
 
+export const LAB_META = {
+  title: "Регуляция митотического клеточного цикла — виртуальная лаборатория",
+  description:
+    "Интерактивная виртуальная лаборатория для студентов-медиков: фазы цикла, циклины и CDK, контрольные точки, p53 и связь с опухолями.",
+};
+
 export const WORK = {
   title: "Регуляция митотического клеточного цикла",
   university: "Казахский национальный медицинский университет имени С. Д. Асфендиярова",

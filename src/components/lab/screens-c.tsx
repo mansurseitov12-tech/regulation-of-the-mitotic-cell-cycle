@@ -206,7 +206,7 @@ export function Report({ onRestart }: { onRestart: () => void }) {
             <dt className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{tr("Авторы работы")}</dt>
             <dd className="mt-1 font-serif text-base font-bold">{WORK.authors.map((a) => tr(a)).join(", ")}</dd>
             <dd className="text-muted-foreground">
-              {tr("гр. {g}, {u}", { g: WORK.group, u: tr(WORK.universityShort) })}
+              {tr("гр. {g}, {u}", { g: tr(WORK.group), u: tr(WORK.universityShort) })}
             </dd>
           </div>
           <div>

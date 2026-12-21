@@ -21,7 +21,7 @@ import {
 } from "@/lib/lab-content";
 import { doneCount } from "@/lib/lab-scoring";
 import { CellSvg, CycleWheel, CyclinChart, PHASE_COLOR } from "./diagrams";
-import { Choice, LangSwitch, NoteBox, Panel, PointsBadge, ScreenTitle, type Note } from "./ui";
+import { Choice, LangSwitch, NoteBox, Panel, PointsBadge, ScreenTitle, useLocalizedNote } from "./ui";
 
 /* ---------- Экран 0 ---------- */
 
@@ -44,7 +44,7 @@ export function Cover({ onStart }: { onStart: () => void }) {
             <dt className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{tr("Авторы")}</dt>
             <dd className="mt-2 font-serif text-lg font-bold">{WORK.authors.map((a) => tr(a)).join(", ")}</dd>
             <dd className="mt-1 text-sm text-muted-foreground">
-              {tr("Студенты 1 курса, группа {g}, {u}", { g: WORK.group, u: tr(WORK.university) })}
+              {tr("Студенты 1 курса, группа {g}, {u}", { g: tr(WORK.group), u: tr(WORK.university) })}
             </dd>
           </div>
           <div>
@@ -76,14 +76,14 @@ export function Screen1() {
   const { state, attempt } = useLab();
   const [phase, setPhase] = useState<PhaseId>("G1");
   const [picked, setPicked] = useState<number | null>(null);
-  const [note, setNote] = useState<Note | null>(null);
+  const [note, setNote] = useLocalizedNote();
   const info = PHASE_INFO[phase];
   const placed = (i: number) => state.items[`s1-${i}`]?.done ?? false;
   const left = S1_CARDS.filter((_, i) => !placed(i)).length;
 
   const place = (target: PhaseId) => {
     if (picked === null) {
-      setNote({ tone: "info", title: tr("Сначала выберите карточку"), text: tr("Нажмите на карточку с процессом, а затем на фазу, к которой он относится.") });
+      setNote((tr) => ({ tone: "info", title: tr("Сначала выберите карточку"), text: tr("Нажмите на карточку с процессом, а затем на фазу, к которой он относится.") }));
       return;
     }
     const card = S1_CARDS[picked];
@@ -91,10 +91,10 @@ export function Screen1() {
     const ok = card.phase === target;
     attempt(`s1-${picked}`, ok);
     if (ok) {
-      setNote({ tone: "ok", title: tr("Верно: фаза {p}", { p: target }), text: tr(card.why) });
+      setNote((tr) => ({ tone: "ok", title: tr("Верно: фаза {p}", { p: target }), text: tr(card.why) }));
       setPicked(null);
     } else {
-      setNote({ tone: "warn", title: tr("Это не фаза {p}", { p: target }), text: `${tr(card.why)} ${tr("Попробуйте другую фазу.")}` });
+      setNote((tr) => ({ tone: "warn", title: tr("Это не фаза {p}", { p: target }), text: `${tr(card.why)} ${tr("Попробуйте другую фазу.")}` }));
     }
   };
 
@@ -204,13 +204,13 @@ export function Screen2() {
   const { tr } = useLang();
   const { state, attempt } = useLab();
   const [picked, setPicked] = useState<CyclinId | null>(null);
-  const [note, setNote] = useState<Note | null>(null);
+  const [note, setNote] = useLocalizedNote();
   const matched = (id: CyclinId) => state.items[`s2-m-${id}`]?.done ?? false;
   const byId = (id: CyclinId) => S2_COMPLEXES.find((c) => c.id === id);
 
   const pickFn = (fnId: CyclinId) => {
     if (!picked) {
-      setNote({ tone: "info", title: tr("Сначала выберите комплекс"), text: tr("Нажмите на комплекс циклина с CDK слева, затем на его функцию справа.") });
+      setNote((tr) => ({ tone: "info", title: tr("Сначала выберите комплекс"), text: tr("Нажмите на комплекс циклина с CDK слева, затем на его функцию справа.") }));
       return;
     }
     const complex = byId(picked);
@@ -218,10 +218,10 @@ export function Screen2() {
     const ok = picked === fnId;
     attempt(`s2-m-${picked}`, ok);
     if (ok) {
-      setNote({ tone: "ok", title: `${tr(complex.name)} → ${tr(complex.fn)}`, text: tr(complex.why) });
+      setNote((tr) => ({ tone: "ok", title: `${tr(complex.name)} → ${tr(complex.fn)}`, text: tr(complex.why) }));
       setPicked(null);
     } else {
-      setNote({ tone: "warn", title: tr("Неверное соответствие"), text: tr(complex.why) });
+      setNote((tr) => ({ tone: "warn", title: tr("Неверное соответствие"), text: tr(complex.why) }));
     }
   };
 
@@ -308,7 +308,7 @@ export function Screen2() {
 export function Screen3() {
   const { tr } = useLang();
   const { state, attempt } = useLab();
-  const [note, setNote] = useState<Note | null>(null);
+  const [note, setNote] = useLocalizedNote();
   const done = doneCount(state, "s3-", S3_STEPS.length);
   const current = S3_STEPS[done];
   const finished = !current;
@@ -376,7 +376,7 @@ export function Screen3() {
                     type="button"
                     onClick={() => {
                       attempt(`s3-${done}`, Boolean(o.correct));
-                      setNote(
+                      setNote((tr) =>
                         o.correct
                           ? { tone: "ok", title: tr("Шаг {n} выполнен: {t}", { n: done + 1, t: tr(current.title) }), text: tr(o.feedback) }
                           : { tone: "warn", title: tr("Последствие такого решения"), text: `${tr(o.feedback)} ${tr("Выберите другое действие.")}` },

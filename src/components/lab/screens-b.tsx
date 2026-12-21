@@ -18,14 +18,14 @@ import {
 } from "@/lib/lab-content";
 import { doneCount, isScreenComplete } from "@/lib/lab-scoring";
 import { CyclinChart, OutcomeSvg, PHASE_COLOR } from "./diagrams";
-import { Choice, NoteBox, Panel, PointsBadge, ScreenTitle, type Note } from "./ui";
+import { Choice, NoteBox, Panel, PointsBadge, ScreenTitle, useLocalizedNote } from "./ui";
 
 /* ---------- Экран 4 ---------- */
 
 export function Screen4() {
   const { tr } = useLang();
   const { state, attempt } = useLab();
-  const [note, setNote] = useState<Note | null>(null);
+  const [note, setNote] = useLocalizedNote();
   const done = doneCount(state, "s4-", S4_SEQUENCE.length);
   const sequenceDone = done >= S4_SEQUENCE.length;
 
@@ -63,7 +63,7 @@ export function Screen4() {
                     const ok = a.order === done;
                     attempt(`s4-${done}`, ok);
                     const step = S4_SEQUENCE[done];
-                    setNote(
+                    setNote((tr) =>
                       ok && step
                         ? { tone: "ok", title: tr("Шаг {n}: {t}", { n: done + 1, t: tr(step.title) }), text: tr(step.result) }
                         : { tone: "warn", title: tr("Последствие такого решения"), text: tr(a.result) },
@@ -244,7 +244,7 @@ export function Screen6() {
   const { tr } = useLang();
   const { state, attempt } = useLab();
   const [sel, setSel] = useState<Record<string, string>>({});
-  const [note, setNote] = useState<Note | null>(null);
+  const [note, setNote] = useLocalizedNote();
   const complete = isScreenComplete(state, 6);
 
   return (
@@ -290,7 +290,7 @@ export function Screen6() {
                             if (!v) return;
                             const right = v === cell.value;
                             attempt(id, right);
-                            setNote(
+                            setNote((tr) =>
                               right
                                 ? { tone: "ok", title: `${tr(r.name)} · ${tr(c.title)}: ${tr(v)}`, text: tr(cell.why) }
                                 : { tone: "warn", title: tr("{a} · {b}: «{v}» не подходит", { a: tr(r.name), b: tr(c.title), v: tr(v) }), text: `${tr(cell.why)} ${tr("Выберите другой вариант.")}` },

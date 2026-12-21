@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -11,6 +12,8 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { LAB_META } from "../lib/lab-content";
+import { parseLang } from "../lib/lab-i18n";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -81,11 +84,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Регуляция митотического клеточного цикла — виртуальная лаборатория" },
-      { name: "description", content: "Интерактивная виртуальная лаборатория по молекулярной биологии: циклины, CDK, контрольные точки и связь с опухолями." },
+      { title: LAB_META.title },
+      { name: "description", content: LAB_META.description },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Регуляция митотического клеточного цикла — виртуальная лаборатория" },
-      { property: "og:description", content: "Интерактивная виртуальная лаборатория по молекулярной биологии: циклины, CDK, контрольные точки и связь с опухолями." },
+      { property: "og:title", content: LAB_META.title },
+      { property: "og:description", content: LAB_META.description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -111,8 +114,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const lang = useRouterState({ select: (state) => parseLang(state.location.search["lang"]) });
   return (
-    <html lang="ru">
+    <html lang={lang}>
       <head>
         <HeadContent />
       </head>
