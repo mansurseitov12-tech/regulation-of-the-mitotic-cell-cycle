@@ -1,33 +1,35 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LabApp } from "@/components/lab/LabApp";
-import { LAST_STEP } from "@/lib/lab-content";
-import { DEFAULT_LANG, isLang, type Lang } from "@/lib/lab-i18n";
-
-const TITLE = "Регуляция митотического клеточного цикла — виртуальная лаборатория";
-const DESCRIPTION =
-  "Интерактивная виртуальная лаборатория для студентов-медиков: фазы цикла, циклины и CDK, контрольные точки, p53 и связь с опухолями.";
+import { LAB_META, LAST_STEP } from "@/lib/lab-content";
+import { DEFAULT_LANG, parseLang, translate, type Lang } from "@/lib/lab-i18n";
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  validateSearch: (search: Record<string, unknown>): { step?: number; lang?: Lang } => {
-    const n = Number(search["step"]);
-    const lang = search["lang"];
+  validateSearch: (search: Record<string, unknown>): { step?: number | undefined; lang?: Lang | undefined } => {
+    const rawStep = search["step"];
+    const step = typeof rawStep === "number" || typeof rawStep === "string" ? Number(rawStep) : NaN;
+    const lang = parseLang(search["lang"]);
     return {
-      ...(Number.isInteger(n) && n >= 1 && n <= LAST_STEP ? { step: n } : {}),
-      ...(isLang(lang) && lang !== DEFAULT_LANG ? { lang } : {}),
+      step: Number.isInteger(step) && step >= 1 && step <= LAST_STEP ? step : undefined,
+      lang: lang === DEFAULT_LANG ? undefined : lang,
     };
   },
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ match }) => {
+    const lang = match.search.lang ?? DEFAULT_LANG;
+    const title = translate(lang, LAB_META.title);
+    const description = translate(lang, LAB_META.description);
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
   component: Index,
 });
 

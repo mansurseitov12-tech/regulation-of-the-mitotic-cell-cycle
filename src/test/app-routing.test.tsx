@@ -14,4 +14,26 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it.each([
+    ["kk", "kk"],
+    ["kz", "kk"],
+    ["en", "en"],
+    ["ru", undefined],
+    ["fr", undefined],
+  ])("resolves locale %s without changing the selected step", (requested, expected) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/", { step: 2, lang: requested });
+
+    expect(matches.at(-1)?.search).toEqual({ step: 2, lang: expected });
+  });
+
+  it("keeps the locale when the step is invalid", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/", { step: 99, lang: "en" });
+
+    expect(matches.at(-1)?.search).toEqual({ step: undefined, lang: "en" });
+  });
 });

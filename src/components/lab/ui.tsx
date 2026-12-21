@@ -3,10 +3,17 @@ import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLab } from "@/hooks/use-lab";
 import { useLang } from "@/hooks/use-lang";
-import { LANGS } from "@/lib/lab-i18n";
+import { LANGS, type Translator } from "@/lib/lab-i18n";
 import type { Question } from "@/lib/lab-content";
 
 export type Note = { tone: "ok" | "warn" | "info"; title: string; text: string };
+type LocalizedNote = (tr: Translator) => Note;
+
+export function useLocalizedNote() {
+  const { tr } = useLang();
+  const [renderNote, setRenderNote] = useState<LocalizedNote>();
+  return [renderNote?.(tr) ?? null, (note: LocalizedNote) => setRenderNote(() => note)] as const;
+}
 
 const TONE = {
   ok: { box: "border-success/30 bg-success-soft", icon: "text-success", Icon: CheckCircle2 },
@@ -33,7 +40,6 @@ export function NoteBox({ note, className }: { note: Note | null; className?: st
   );
 }
 
-/** Переключатель языка: KZ / RU / ENG. */
 export function LangSwitch({ className }: { className?: string }) {
   const { lang, setLang, tr } = useLang();
   return (
